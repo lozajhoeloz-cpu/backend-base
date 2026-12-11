@@ -1,0 +1,175 @@
+{
+  "info": {
+    "_postman_id": "10000000-0000-4000-a000-000000000000",
+    "name": "00 - Auth & Health (Cookies HttpOnly)",
+    "description": "Módulo de Autenticación con Cookies HttpOnly (access_token de 15 min + refresh_token rotativo revocable en PostgreSQL) y Salud del Servidor.\nAl ejecutar `Bootstrap Super Admin` o `Login`, el backend establece las cookies HttpOnly (`access_token` y `refresh_token`) y Postman las almacena y reenvía automáticamente en las demás colecciones.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:3000",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Health Check (Conexión Neon)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/health",
+          "host": ["{{base_url}}"],
+          "path": ["api", "health"]
+        }
+      }
+    },
+    {
+      "name": "1. Bootstrap Super Admin (Establece cookies HttpOnly)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Respuesta exitosa sin token en JSON', function () {",
+              "    pm.expect([200, 201]).to.include(pm.response.code);",
+              "    const jsonData = pm.response.json();",
+              "    pm.expect(jsonData.token).to.be.undefined;",
+              "    pm.expect(jsonData.user).to.be.an('object');",
+              "});",
+              "pm.test('Cookies HttpOnly establecidas', function () {",
+              "    pm.expect(pm.cookies.has('access_token')).to.be.true;",
+              "    pm.expect(pm.cookies.has('refresh_token')).to.be.true;",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"ci\": \"4589123-LP\",\n  \"email\": \"superadmin@fraternidades.bo\",\n  \"name\": \"Administrador Global\",\n  \"password\": \"SuperAdmin2026*\",\n  \"telefono\": \"+59170012345\"\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/api/auth/bootstrap-super-admin",
+          "host": ["{{base_url}}"],
+          "path": ["api", "auth", "bootstrap-super-admin"]
+        }
+      }
+    },
+    {
+      "name": "2. Login (Super Admin / Presidente / Fraterno)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Login exitoso sin token en JSON', function () {",
+              "    pm.response.to.have.status(200);",
+              "    const jsonData = pm.response.json();",
+              "    pm.expect(jsonData.token).to.be.undefined;",
+              "    pm.expect(jsonData.user).to.be.an('object');",
+              "});",
+              "pm.test('Cookies access_token y refresh_token establecidas', function () {",
+              "    pm.expect(pm.cookies.has('access_token')).to.be.true;",
+              "    pm.expect(pm.cookies.has('refresh_token')).to.be.true;",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"superadmin@fraternidades.bo\",\n  \"password\": \"SuperAdmin2026*\"\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/api/auth/login",
+          "host": ["{{base_url}}"],
+          "path": ["api", "auth", "login"]
+        }
+      }
+    },
+    {
+      "name": "3. Mi Perfil y Roles (GET /api/auth/me)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/auth/me",
+          "host": ["{{base_url}}"],
+          "path": ["api", "auth", "me"]
+        }
+      }
+    },
+    {
+      "name": "4. Renovar Sesión / Rotar Tokens (POST /api/auth/refresh)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Refresh exitoso sin token en JSON', function () {",
+              "    pm.response.to.have.status(200);",
+              "    const jsonData = pm.response.json();",
+              "    pm.expect(jsonData.token).to.be.undefined;",
+              "    pm.expect(jsonData.user).to.be.an('object');",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/auth/refresh",
+          "host": ["{{base_url}}"],
+          "path": ["api", "auth", "refresh"]
+        }
+      }
+    },
+    {
+      "name": "5. Cerrar Sesión Actual (POST /api/auth/logout)",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/auth/logout",
+          "host": ["{{base_url}}"],
+          "path": ["api", "auth", "logout"]
+        }
+      }
+    },
+    {
+      "name": "6. Cerrar Todas las Sesiones (POST /api/auth/logout-all)",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/auth/logout-all",
+          "host": ["{{base_url}}"],
+          "path": ["api", "auth", "logout-all"]
+        }
+      }
+    }
+  ]
+}
